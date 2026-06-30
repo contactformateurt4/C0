@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schéma des Zones de Sécurité (C0)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f7;
+            color: #333;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+        }
+        h1.main-title {
+            color: #0056b3;
+            text-align: center;
+            border-bottom: 4px solid #0056b3;
+            padding-bottom: 15px;
+            margin-top: 20px;
+            font-weight: 600;
+            width: 100%;
+            max-width: 900px;
+            box-sizing: border-box;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        p {
+            margin-bottom: 1.5rem;
+        }
+        .text-section {
+            text-align: left;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+            padding: 0 10px;
+        }
+        .schema-container {
+            position: relative;
+            width: 95%;
+            max-width: 600px;
+            height: 700px;
+            margin: 20px auto;
+            background-color: #f8f9fa;
+            border: 2px solid #ced4da;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+        /* Caténaire animée */
+        .catenaire {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 10px;
+            background-color: #ffc107;
+            border-radius: 5px;
+            box-shadow: 0 0 20px rgba(255, 193, 7, 0.9);
+            z-index: 10;
+            animation: pulse-lueur 2s infinite alternate;
+        }
+        .catenaire::before {
+            content: 'Caténaire sous tension';
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #e0a800;
+            font-weight: bold;
+            font-size: 1em;
+            white-space: nowrap;
+        }
+        /* Effet d'étincelles */
+        .spark {
+            position: absolute;
+            background-color: #ffff00;
+            border-radius: 50%;
+            animation: spark-flicker 0.3s infinite alternate;
+            opacity: 0;
+            top: 0px;
+        }
+        .spark1 { left: 10%; width: 6px; height: 6px; animation-delay: 0.1s; }
+        .spark2 { left: 30%; width: 8px; height: 8px; animation-delay: 0.5s; }
+        .spark3 { left: 50%; width: 5px; height: 5px; animation-delay: 0.9s; }
+        .spark4 { left: 70%; width: 7px; height: 7px; animation-delay: 0.3s; }
+        
+        @keyframes pulse-lueur {
+            from { box-shadow: 0 0 10px rgba(255, 193, 7, 0.8); }
+            to { box-shadow: 0 0 30px rgba(255, 230, 0, 1); }
+        }
+        @keyframes spark-flicker {
+            0% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.2); }
+            100% { opacity: 0; transform: scale(0.8); }
+        }
+        
+        /* Rails et traverses */
+        .rails-under-conductor {
+            position: absolute;
+            bottom: 0px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 50px;
+            z-index: 5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .rail-line {
+            width: 100%;
+            height: 8px;
+            background-color: #adb5bd;
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+        /* Positionnement des rails */
+        .rail-line:first-child {
+            position: absolute;
+            top: 5px;
+            left: 0;
+        }
+        .rail-line:last-child {
+            position: absolute;
+            bottom: 5px;
+            left: 0;
+        }
+        
+        /* Traverses */
+        .rails-under-conductor::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            background-image: repeating-linear-gradient(
+                90deg, 
+                #6c757d 0, 
+                #6c757d 5%, 
+                transparent 5%, 
+                transparent 10%
+            );
+            background-size: 15% 100%;
+            background-repeat: repeat-x;
+            background-position: center;
+            opacity: 0.9;
+            z-index: -1;
+        }
+        
+        /* Zones de sécurité */
+        .zone {
+            position: absolute;
+            width: 100%;
+            left: 0;
+            cursor: pointer;
+            transition: all 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            opacity: 0.7;
+            text-align: left;
+            padding: 30px;
+            box-sizing: border-box;
+            color: #fff;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+        /* Styles de base pour toutes les tailles d'écran */
+        .zone:hover, .zone:focus-within {
+            opacity: 1;
+            transform: scale(1.02);
+            z-index: 30; 
+        }
+        .zone-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+            z-index: 1;
+        }
+        /* Styles pour grands écrans */
+        @media (min-width: 769px) {
+            .zone-info-box {
+                position: absolute;
+                top: auto;
+                left: auto;
+                transform: none;
+                right: 20px;
+                width: 350px;
+                background-color: rgba(0, 0, 0, 1);
+                text-align: left;
+                padding: 20px;
+                color: #fff;
+                border-radius: 10px;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+                z-index: 25; 
+            }
+        }
+        /* Styles pour petits écrans */
+        @media (max-width: 768px) {
+             .zone-info-box {
+                display: none; /* Cache les boîtes individuelles sur petit écran */
+            }
+            .rails-under-conductor {
+                bottom: -20px;
+                z-index: 0;
+            }
+        }
+        
+        .zone-info-box h3, .zone-info-box p {
+            margin: 0 0 10px 0;
+        }
+        .zone-info-box ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+            text-align: left;
+        }
+        .zone-info-box li {
+            margin-bottom: 8px;
+        }
+        
+        /* Contrôle d'affichage par classes JavaScript */
+        .zone.show-arrow + .distance-label,
+        .zone.show-arrow + .distance-label + .arrow {
+            opacity: 1;
+        }
+
+        /* Ajout pour rendre la pointe de la flèche visible */
+        .zone.show-arrow + .distance-label + .arrow::before {
+            opacity: 1;
+        }
+
+        .zone.show-arrow.show-info .zone-info-box {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Hauteurs des flèches */
+        #zone-rouge.show-arrow + .distance-label + #arrow-rouge { height: 40px; }
+        #zone-jaune.show-arrow + .distance-label + #arrow-jaune { height: 160px; }
+        #zone-orange.show-arrow + .distance-label + #arrow-orange { height: 280px; }
+        #zone-cyan.show-arrow + .distance-label + #arrow-cyan { height: 400px; }
+
+        @media (max-width: 768px) {
+            #zone-rouge.show-arrow + .distance-label + #arrow-rouge { height: 40px; }
+            #zone-jaune.show-arrow + .distance-label + #arrow-jaune { height: 120px; }
+            #zone-orange.show-arrow + .distance-label + #arrow-orange { height: 200px; }
+            #zone-cyan.show-arrow + .distance-label + #arrow-cyan { height: 280px; }
+        }
+
+        /* Styles des zones */
+        #zone-rouge {
+            background-color: rgba(220, 53, 69, 0.8);
+            height: 120px;
+            top: 70px;
+            border-top: 3px dashed rgba(255,255,255,0.5);
+            border-bottom: 3px dashed rgba(255,255,255,0.5);
+            z-index: 12;
+        }
+        #zone-jaune {
+            background-color: rgba(255, 193, 7, 0.8);
+            height: 120px;
+            top: 190px;
+            border-bottom: 3px dashed rgba(255,255,255,0.5);
+            z-index: 11;
+        }
+        #zone-orange {
+            background-color: rgba(253, 126, 20, 0.8);
+            height: 120px;
+            top: 310px;
+            border-bottom: 3px dashed rgba(255,255,255,0.5);
+            z-index: 10;
+        }
+        #zone-cyan {
+            background-color: rgba(23, 162, 184, 0.8);
+            height: 120px;
+            top: 430px;
+            border-bottom: 3px dashed rgba(255,255,255,0.5);
+            z-index: 9;
+        }
+        /* Distance Labels */
+        .distance-label {
+            position: absolute;
+            left: 5%;
+            width: 150px;
+            text-align: right;
+            font-weight: bold;
+            color: #333;
+            font-size: 1em;
+            z-index: 25;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        #dist-rouge { top: 120px; }
+        #dist-jaune { top: 240px; }
+        #dist-orange { top: 360px; }
+        #dist-cyan { top: 480px; }
+        /* Flèches */
+        .arrow {
+            position: absolute;
+            left: 25%;
+            width: 2px;
+            background-color: #6c757d;
+            z-index: 15;
+            height: 0;
+            opacity: 0;
+            transition: height 0.7s ease-out, opacity 0.5s ease-out;
+            top: 30px;
+        }
+        .arrow::before {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 8px 5px 0 5px;
+            border-color: #6c757d transparent transparent transparent;
+            bottom: -8px; 
+            left: -4px; 
+            opacity: 0;
+            transition: opacity 0.3s ease 0.4s;
+        }
+        
+        /* Mode d'emploi */
+        .instructions {
+            background-color: #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+            border-left: 5px solid #0056b3;
+        }
+        
+        .instructions h3 {
+            color: #0056b3;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+            margin-bottom: 0;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .instructions strong {
+            color: #0056b3;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .zone {
+                padding: 15px;
+            }
+            h1.main-title {
+                font-size: 1.5rem;
+                padding-bottom: 10px;
+            }
+            .container { padding: 15px; }
+            .schema-container { 
+                height: 550px; /* Taille ajustée pour les petits écrans */
+            }
+            .catenaire::before { font-size: 0.8em; top: -20px; }
+            .zone-label { font-size: 1.8em; }
+            
+            /* Styles pour les étiquettes de distance sur petit écran */
+            .distance-label {
+                position: absolute;
+                font-size: 0.8em;
+                font-weight: bold;
+                width: auto;
+                left: 50%;
+                transform: translateX(-50%);
+                text-align: center;
+                white-space: nowrap;
+                color: #555;
+                opacity: 0;
+                transition: opacity 0.3s;
+                z-index: 26;
+            }
+            
+            #dist-rouge { top: 120px; } 
+            #dist-jaune { top: 200px; } 
+            #dist-orange { top: 280px; } 
+            #dist-cyan { top: 360px; } 
+            
+            #zone-rouge { top: 70px; height: 80px; }
+            #zone-jaune { top: 150px; height: 80px; }
+            #zone-orange { top: 230px; height: 80px; }
+            #zone-cyan { top: 310px; height: 80px; }
+
+            .rails-under-conductor {
+                bottom: 20px; /* Positionnement adapté pour ne pas chevaucher */
+                z-index: 0;
+                height: 40px; /* Hauteur ajustée */
+                width: 90%; /* Largeur adaptée */
+            }
+            .rail-line {
+                height: 6px; /* Épaisseur ajustée */
+            }
+            .rails-under-conductor::before {
+                background-size: 12% 100%; /* Taille des traverses ajustée */
+            }
+
+            /* Style du nouveau cadre de dialogue */
+            #dialog-frame {
+                position: fixed;
+                bottom: 4rem;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 90%;
+                max-width: 350px;
+                padding: 15px;
+                background-color: rgba(0, 0, 0, 0.9);
+                color: #fff;
+                border: 3px solid #6c757d;
+                border-radius: 10px;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+                text-align: left;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+                z-index: 100;
+                box-sizing: border-box;
+                cursor: pointer;
+            }
+            #dialog-frame.visible {
+                opacity: 1;
+                pointer-events: auto;
+            }
+            #dialog-frame h3 {
+                font-size: 0.9em;
+                margin-bottom: 8px;
+            }
+            #dialog-frame p, #dialog-frame li {
+                font-size: 0.75em;
+            }
+        }
+        @media (max-width: 480px) {
+             .schema-container { height: 450px; }
+             .rails-under-conductor {
+                bottom: 10px; 
+             }
+        }
+        .developer-info {
+            margin-top: 3rem;
+            font-size: 0.9em;
+            color: #666;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<h1 class="main-title">Schéma des Zones de Sécurité Électrique</h1>
+
+<div class="container">
+    <div class="instructions">
+        <h3>📋 Mode d'emploi</h3>
+        <ol>
+            <li><strong>Cliquez sur une zone colorée</strong> pour afficher la flèche indiquant sa distance par rapport à la caténaire</li>
+            <li><strong>Cliquez une deuxième fois</strong> sur la même zone pour afficher les informations détaillées</li>
+            <li><strong>Cliquez une troisième fois</strong> ou cliquez à l'extérieur pour fermer les informations</li>
+            <li><strong>Sur mobile</strong> : les informations s'affichent dans un cadre en bas de l'écran</li>
+        </ol>
+    </div>
+    
+    <div class="text-section">
+        <p>L'habilitation « **C0** » est la reconnaissance par l'employeur de la capacité d'un agent à accomplir en sécurité les tâches au voisinage des conducteurs nus ou des pièces nues sous tension des lignes de traction électrique. Elle est mentionnée sur l'attestation complémentaire.</p>
+    </div>
+    
+    <div class="schema-container">
+        <div class="catenaire">
+            <div class="spark spark1"></div>
+            <div class="spark spark2"></div>
+            <div class="spark spark3"></div>
+            <div class="spark spark4"></div>
+        </div>
+        
+        <div class="zone" id="zone-rouge" tabindex="0">
+            <span class="zone-label">Zone 3</span>
+            <div class="zone-info-box">
+                <h3>Zone 3 (Proximité Renforcée)</h3>
+                <p>Distance : **d < 1 mètre** du fil</p>
+                <ul>
+                    <li>⛔ **Interdiction absolue** de pénétrer.</li>
+                    <li>**Risque d'arc électrique** et de choc mortel.</li>
+                    <li>Accessible : Agents caténaires</li>
+                </ul>
+            </div>
+        </div>
+        <div class="distance-label" id="dist-rouge">d < 1m</div>
+        <div class="arrow" id="arrow-rouge"></div>
+
+        <div class="zone" id="zone-jaune" tabindex="0">
+            <span class="zone-label">Zone 2</span>
+            <div class="zone-info-box">
+                <h3>Zone 2 (Zone de danger)</h3>
+                <p>Distance : **1 mètre ≤ d < 2 mètres** du fil</p>
+                <ul>
+                    <li>⚠️ Travail sous surveillance par agent **C0**.</li>
+                    <li>L'outillage ne doit pas engager la zone rouge.</li>
+                    <li>**Accessible** : </li>
+                    <li>Agents habilités « caténaire » « C0 »</li>
+                    <li>Agents habilités  « C0 »</li>
+                    <li>Agents non habilité « C0 », autorisés à travailler en zone 1, travaillant seul ou en équipe, et placé sous la surveillance d'un agent habilité « C0 »</li>
+                </ul>
+            </div>
+        </div>
+        <div class="distance-label" id="dist-jaune">1m ≤ d < 2m</div>
+        <div class="arrow" id="arrow-jaune"></div>
+
+        <div class="zone" id="zone-orange" tabindex="0">
+            <span class="zone-label">Zone 1</span>
+            <div class="zone-info-box">
+                <h3>Zone 1 (Zone de danger éloigné)</h3>
+                <p>Distance : **2 mètres ≤ d < 3 mètres** du fil</p>
+                <ul>
+                    <li>🚫 Le conducteur ou l'outillage ne doivent **en aucun cas** engager la Zone 2.</li>
+                    <li>Travaux autorisés à cette distance.</li>
+                    <li>Accessible : Agents avertis des risques électriques et formés aux prescriptions de sécurité correspondantes</li>
+                </ul>
+            </div>
+        </div>
+        <div class="distance-label" id="dist-orange">2m ≤ d < 3m</div>
+        <div class="arrow" id="arrow-orange"></div>
+
+        <div class="zone" id="zone-cyan" tabindex="0">
+            <span class="zone-label">Zone 0</span>
+            <div class="zone-info-box">
+                <h3>Zone 0 (Zone de sécurité)</h3>
+                <p>Distance : **d ≥ 3 mètres** du fil</p>
+                <ul>
+                    <li>✅ Zone considérée comme **sûre**.</li>
+                    <li>Travaux autorisés sans restrictions majeures liées à l'approche du fil.</li>
+                    <li>Accessible : Accessible à tous les agents</li>
+                </ul>
+            </div>
+        </div>
+        <div class="distance-label" id="dist-cyan">d ≥ 3m</div>
+        <div class="arrow" id="arrow-cyan"></div>
+        
+        <div class="rails-under-conductor">
+            <div class="rail-line" style="width: 100%;"></div>
+            <div class="rail-line" style="width: 100%;"></div>
+        </div>
+    </div>
+
+    <div id="dialog-frame"></div>
+    
+    <div class="developer-info">
+        Développer par Zaber MOHAMMAD
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const zones = document.querySelectorAll('.zone');
+        const dialogFrame = document.getElementById('dialog-frame');
+
+        zones.forEach(zone => {
+            // Initialisation de l'état pour chaque zone
+            zone.clickState = 0; // 0: initial, 1: flèche visible, 2: info visible
+        });
+
+        function closeAll(sourceZone = null) {
+            zones.forEach(z => {
+                if (z !== sourceZone) {
+                    z.classList.remove('show-arrow', 'show-info');
+                    z.clickState = 0;
+                }
+            });
+            dialogFrame.classList.remove('visible');
+            dialogFrame.innerHTML = '';
+        }
+
+        zones.forEach(zone => {
+            zone.addEventListener('click', (event) => {
+                event.stopPropagation();
+                const isMobile = window.innerWidth <= 768;
+                
+                if (zone.clickState === 0) {
+                    // Premier clic: afficher la flèche et fermer les autres
+                    closeAll(zone);
+                    zone.classList.add('show-arrow');
+                    zone.clickState = 1;
+                } else if (zone.clickState === 1) {
+                    // Deuxième clic: afficher la boîte de dialogue
+                    zone.classList.add('show-info');
+                    if (isMobile) {
+                        const infoBoxContent = zone.querySelector('.zone-info-box').innerHTML;
+                        dialogFrame.innerHTML = infoBoxContent;
+                        dialogFrame.classList.add('visible');
+                    }
+                    zone.clickState = 2;
+                } else { // zone.clickState === 2
+                    // Troisième clic: tout fermer pour cette zone
+                    zone.classList.remove('show-arrow', 'show-info');
+                    if (isMobile) {
+                        dialogFrame.classList.remove('visible');
+                        dialogFrame.innerHTML = '';
+                    }
+                    zone.clickState = 0;
+                }
+            });
+        });
+
+        // Clic sur le corps de la page pour tout fermer, sauf si on clique sur une zone ou une info-box
+        document.body.addEventListener('click', (event) => {
+            const clickedOnZone = event.target.closest('.zone');
+            const clickedOnDialog = event.target.closest('#dialog-frame');
+
+            if (!clickedOnZone && !clickedOnDialog) {
+                closeAll();
+            }
+        });
+        
+        // Clic sur le cadre de dialogue mobile pour le fermer
+        dialogFrame.addEventListener('click', (event) => {
+            event.stopPropagation(); // Empêche le body de détecter le clic
+            closeAll();
+        });
+    });
+</script>
+
+</body>
+</html>
